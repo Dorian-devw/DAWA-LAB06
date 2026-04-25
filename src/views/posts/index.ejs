@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Posts - Social Feed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link href="/css/posts.css" rel="stylesheet">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Social Feed</h1>
+      <p>hecho por Frank Sinca</p>
+    </div>
+    <a class="btn-primary" href="/posts/new">+ Nuevo post</a>
+  </header>
+
+  <main class="container">
+    <% if (error) { %>
+      <p class="error-banner"><%= error %></p>
+    <% } %>
+
+    <% if (!posts || posts.length === 0) { %>
+      <section class="empty-state">
+        <h2>No hay publicaciones todavía</h2>
+        <p>Crea tu primer post y empieza tu muro estilo Tumblr.</p>
+      </section>
+    <% } %>
+
+    <section class="bento-grid">
+      <% posts.forEach((post, index) => { %>
+        <article
+          class="post-card tone-<%= (index % 4) + 1 %> size-<%= (index % 6) + 1 %> shape-<%= (index % 6) + 1 %> <%= post.imageUrl ? 'has-media' : '' %>"
+          style="--i:<%= index %>;"
+          <%= post.imageUrl ? `data-image="${post.imageUrl}"` : "" %>
+        >
+          <% if (post.imageUrl) { %>
+            <img class="post-image" src="<%= post.imageUrl %>" alt="Imagen del post">
+          <% } %>
+
+          <div class="post-content">
+            <h2><%= post.title %></h2>
+            <p><%= post.content %></p>
+
+            <% if (post.hashtags && post.hashtags.length > 0) { %>
+              <div class="chips">
+                <% post.hashtags.forEach((tag) => { %>
+                  <span class="chip">#<%= tag.replace(/^#/, "") %></span>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+
+          <footer class="post-footer">
+            <div>
+              <strong>Autor:</strong>
+              <span><%= post.user ? `${post.user.name} ${post.user.lastName || ""}`.trim() : "Sin autor" %></span>
+            </div>
+            <small><%= post.createdAt ? new Date(post.createdAt).toLocaleDateString("es-PE") : "" %></small>
+          </footer>
+
+          <div class="post-actions">
+            <a class="btn-secondary" href="/posts/<%= post._id %>/edit">Editar</a>
+            <form action="/posts/<%= post._id %>/delete" method="POST">
+              <button class="btn-danger" type="submit">Eliminar</button>
+            </form>
+          </div>
+        </article>
+      <% }) %>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll(".post-card.has-media").forEach((card) => {
+      const imageUrl = card.getAttribute("data-image");
+      if (!imageUrl) return;
+      card.style.setProperty("--cover-image", `url(${imageUrl})`);
+    });
+  </script>
+</body>
+</html>

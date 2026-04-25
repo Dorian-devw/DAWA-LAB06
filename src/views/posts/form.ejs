@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= isEdit ? "Editar post" : "Nuevo post" %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="/css/posts.css" rel="stylesheet">
+</head>
+<body>
+  <main class="form-wrapper">
+    <section class="form-card">
+      <div class="form-header">
+        <h1><%= isEdit ? "Editar publicación" : "Crear publicación" %></h1>
+        <a class="btn-secondary" href="/posts">Volver al feed</a>
+      </div>
+
+      <% if (error) { %>
+        <p class="error-banner"><%= error %></p>
+      <% } %>
+
+      <% if (!users || users.length === 0) { %>
+        <p class="error-banner">No hay usuarios registrados. Crea usuarios primero para poder publicar.</p>
+      <% } %>
+
+      <form action="<%= isEdit ? `/posts/${post._id}/edit` : '/posts' %>" method="POST" class="post-form">
+        <label for="userId">Autor</label>
+        <select id="userId" name="userId" required <%= isEdit ? "disabled" : "" %>>
+          <option value="">Selecciona un usuario</option>
+          <% users.forEach((user) => { %>
+            <% 
+              const selectedId = post && post.user ? (post.user._id ? String(post.user._id) : String(post.user)) : "";
+              const isSelected = selectedId === String(user._id) || (!selectedId && String(post?.userId) === String(user._id));
+            %>
+            <option value="<%= user._id %>" <%= isSelected ? "selected" : "" %>>
+              <%= user.name %> <%= user.lastName || "" %>
+            </option>
+          <% }) %>
+        </select>
+        <% if (isEdit) { %>
+          <input type="hidden" name="userId" value="<%= post && post.user ? (post.user._id ? post.user._id : post.user) : '' %>">
+        <% } %>
+
+        <label for="title">Título</label>
+        <input id="title" type="text" name="title" minlength="5" maxlength="30" required value="<%= post?.title || '' %>">
+
+        <label for="content">Contenido</label>
+        <textarea id="content" name="content" minlength="10" required><%= post?.content || '' %></textarea>
+
+        <label for="hashtags">Hashtags (separados por comas)</label>
+        <input
+          id="hashtags"
+          type="text"
+          name="hashtags"
+          value="<%= Array.isArray(post?.hashtags) ? post.hashtags.join(', ') : (post?.hashtags || '') %>"
+          placeholder="nodejs, mongodb, diseño"
+        >
+
+        <label for="imageUrl">URL de imagen</label>
+        <input id="imageUrl" type="url" name="imageUrl" value="<%= post?.imageUrl || '' %>" placeholder="https://...">
+
+        <button class="btn-primary" type="submit"><%= isEdit ? "Guardar cambios" : "Publicar" %></button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
